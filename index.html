@@ -2120,7 +2120,8 @@ function onScanSuccess(decodedText) {
             // setTimeout(() => showTokenPopup(data, code, L), 600);
             showSAPResult(data.sapStatus, data.sapMessage, code, L);
             if (data.sapStatus === 'A' && data.tokenNumber) {
-                try { printTokenSlip(data.tokenNumber); } catch (e) { console.warn('Token print error:', e); }
+                // try { printTokenSlip(data.tokenNumber); } catch (e) { console.warn('Token print error:', e); }
+                try { printTokenSlip(data.tokenNumber, data.sapMessage); } catch (e) { console.warn('Token print error:', e); }
             }
             setTimeout(() => showTokenPopup(data, code, L), 600);
         } else {
@@ -2253,18 +2254,22 @@ function startCountdownReset(L) {
 
 // ── TOKEN SLIP (thermal label printer) ──
 const TOKEN_SLIP_ENABLED  = true;   // false = never print (instant switch-off)
-const TOKEN_SLIP_W_MM     = 60;    // label width  (10 cm)
-const TOKEN_SLIP_H_MM     = 50;     // label height (5 cm)
+const TOKEN_SLIP_W_MM     = 100;    // label width  (10 cm)
+const TOKEN_SLIP_H_MM     = 60;     // label height (5 cm)
 const TOKEN_SLIP_TITLE    = 'TOKEN NO.';
 const TOKEN_SLIP_TITLE_MM = 6;      // size of "TOKEN NO." (mm)
 const TOKEN_SLIP_NUM_MM   = 18;     // size of the token number (mm); lower it if long tokens get cut off
+const TOKEN_SLIP_VEH_MM   = 5;      // size of the "Vehicle No" line (mm);
 const TOKEN_SLIP_TOP_MM   = 4;      // gap from the top edge to "TOKEN NO."
 const TOKEN_SLIP_DEBUG    = false;  // true = draws a red frame at the label edge for testing
 
-function printTokenSlip(token) {
+function printTokenSlip(token, msg) {
     if (!TOKEN_SLIP_ENABLED) return;
     const safeToken = String(token).replace(/[^A-Za-z0-9-]/g, '');
+    // if (!safeToken) return;
     if (!safeToken) return;
+    const vm = String(msg || '').match(/Vehicle\s*No\.?\s*[:\-]?\s*([A-Za-z0-9-]+)/i);
+    const vehicle = vm ? vm[1].toUpperCase().replace(/[^A-Z0-9-]/g, '') : '';
 
     const iframe = document.createElement('iframe');
     iframe.style.cssText = 'position:fixed; right:0; bottom:0; width:0; height:0; border:0;';
@@ -2282,7 +2287,9 @@ function printTokenSlip(token) {
         '.n{position:absolute;top:' + (TOKEN_SLIP_H_MM / 2) + 'mm;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:' + TOKEN_SLIP_NUM_MM + 'mm;line-height:1;}' +
         '</style></head><body>' +
         '<div class="t">' + TOKEN_SLIP_TITLE + '</div>' +
+        // '<div class="n">' + safeToken + '</div>' +
         '<div class="n">' + safeToken + '</div>' +
+        (vehicle ? '<div style="position:absolute;top:' + (TOKEN_SLIP_H_MM / 2 + TOKEN_SLIP_NUM_MM / 2 + 2) + 'mm;left:0;right:0;text-align:center;font-size:' + TOKEN_SLIP_VEH_MM + 'mm;line-height:1;">Vehicle No : ' + vehicle + '</div>' : '') +
         '</body></html>'
     );
     doc.close();
