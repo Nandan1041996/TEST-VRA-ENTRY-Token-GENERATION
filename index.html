@@ -2259,7 +2259,9 @@ const TOKEN_SLIP_H_MM     = 60;     // label height (5 cm)
 const TOKEN_SLIP_TITLE    = 'TOKEN NO.';
 const TOKEN_SLIP_TITLE_MM = 6;      // size of "TOKEN NO." (mm)
 const TOKEN_SLIP_NUM_MM   = 18;     // size of the token number (mm); lower it if long tokens get cut off
-const TOKEN_SLIP_VEH_MM   = 5;      // size of the "Vehicle No" line (mm);
+const TOKEN_SLIP_VEH_MM   = 8;      // size of the "Vehicle No" line (mm);
+const TOKEN_SLIP_VEHL_MM  = 4.5;    // size of the small "Vehicle No :" label above the number (mm)
+const TOKEN_SLIP_NUM_SHIFT_MM = 5;  // moves the big token number up by this much; raise it for a smaller gap under "TOKEN NO."
 const TOKEN_SLIP_TOP_MM   = 4;      // gap from the top edge to "TOKEN NO."
 const TOKEN_SLIP_DEBUG    = false;  // true = draws a red frame at the label edge for testing
 
@@ -2284,12 +2286,12 @@ function printTokenSlip(token, msg) {
         'body{position:relative;font-family:Arial,Helvetica,sans-serif;font-weight:bold;color:#000;white-space:nowrap;' +
         (TOKEN_SLIP_DEBUG ? 'outline:0.4mm solid red;outline-offset:-0.4mm;' : '') + '} ' +
         '.t{position:absolute;top:' + TOKEN_SLIP_TOP_MM + 'mm;left:0;right:0;text-align:center;font-size:' + TOKEN_SLIP_TITLE_MM + 'mm;line-height:1;} ' +
-        '.n{position:absolute;top:' + (TOKEN_SLIP_H_MM / 2) + 'mm;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:' + TOKEN_SLIP_NUM_MM + 'mm;line-height:1;}' +
+        '.n{position:absolute;top:' + (TOKEN_SLIP_H_MM / 2 - TOKEN_SLIP_NUM_SHIFT_MM) + 'mm;left:0;right:0;transform:translateY(-50%);text-align:center;font-size:' + TOKEN_SLIP_NUM_MM + 'mm;line-height:1;}' +
         '</style></head><body>' +
         '<div class="t">' + TOKEN_SLIP_TITLE + '</div>' +
         // '<div class="n">' + safeToken + '</div>' +
         '<div class="n">' + safeToken + '</div>' +
-        (vehicle ? '<div style="position:absolute;top:' + (TOKEN_SLIP_H_MM / 2 + TOKEN_SLIP_NUM_MM / 2 + 2) + 'mm;left:0;right:0;text-align:center;font-size:' + TOKEN_SLIP_VEH_MM + 'mm;line-height:1;">Vehicle No : ' + vehicle + '</div>' : '') +
+        (vehicle ? '<div style="position:absolute;top:' + (TOKEN_SLIP_H_MM / 2 - TOKEN_SLIP_NUM_SHIFT_MM + TOKEN_SLIP_NUM_MM / 2 + 1) + 'mm;left:0;right:0;text-align:center;font-size:' + TOKEN_SLIP_VEHL_MM + 'mm;line-height:1;">Vehicle No :</div><div style="position:absolute;top:' + (TOKEN_SLIP_H_MM / 2 - TOKEN_SLIP_NUM_SHIFT_MM + TOKEN_SLIP_NUM_MM / 2 + 1 + TOKEN_SLIP_VEHL_MM + 1) + 'mm;left:0;right:0;text-align:center;font-size:' + TOKEN_SLIP_VEH_MM + 'mm;line-height:1;">' + vehicle + '</div>' : '') +
         '</body></html>'
     );
     doc.close();
