@@ -2266,6 +2266,8 @@ const TOKEN_SLIP_TOP_MM   = 4;      // gap from the top edge to "TOKEN NO."
 const TOKEN_SLIP_DEBUG    = false;  // true = draws a red frame at the label edge for testing
 const TOKEN_SLIP_PAD_MM         = 4;     // blank space above and below the text
 const TOKEN_SLIP_FORCE_PORTRAIT = true;  // true = slip is never shorter than the roll is wide (stops sideways printing); false = length follows the text exactly
+const TOKEN_SLIP_PAD_TOP_MM = 1;   // space above the first line (was the same as the bottom padding)
+
 
 // function printTokenSlip(token, msg) {
 //     if (!TOKEN_SLIP_ENABLED) return;
@@ -2316,7 +2318,10 @@ function printTokenSlip(token, msg) {
     const vm = String(msg || '').match(/Vehicle\s*No\.?\s*[:\-]?\s*([A-Za-z0-9-]+)/i);
     const vehicle = vm ? vm[1].toUpperCase().replace(/[^A-Z0-9-]/g, '') : '';
     const vehText = 'Vehicle No : ' + vehicle;
+    // const vehMm = Math.min(TOKEN_SLIP_VEH_MM, (TOKEN_SLIP_W_MM - 6) / (vehText.length * 0.6)).toFixed(2);
+
     const vehMm = Math.min(TOKEN_SLIP_VEH_MM, (TOKEN_SLIP_W_MM - 6) / (vehText.length * 0.6)).toFixed(2);
+    const dt = new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false }).replace(',', '');
 
     const iframe = document.createElement('iframe');
     iframe.style.cssText = 'position:fixed; left:-9999px; top:0; border:0; width:' + TOKEN_SLIP_W_MM + 'mm; height:300mm;';
@@ -2326,15 +2331,17 @@ function printTokenSlip(token, msg) {
     doc.write(
         '<html><head><style>' +
         '@page{margin:0;} html,body{margin:0;padding:0;background:#fff;} ' +
-        '#s{box-sizing:border-box;width:' + TOKEN_SLIP_W_MM + 'mm;padding:' + TOKEN_SLIP_PAD_MM + 'mm 3mm;text-align:center;font-family:Arial,Helvetica,sans-serif;font-weight:bold;color:#000;white-space:nowrap;' +
+        '#s{box-sizing:border-box;width:' + TOKEN_SLIP_W_MM + 'mm;padding:' + TOKEN_SLIP_PAD_TOP_MM + 'mm 3mm ' + TOKEN_SLIP_PAD_MM + 'mm 3mm;text-align:center;font-family:Arial,Helvetica,sans-serif;font-weight:bold;color:#000;white-space:nowrap;' +
         (TOKEN_SLIP_DEBUG ? 'outline:0.4mm solid red;outline-offset:-0.4mm;' : '') + '} ' +
         '.t{font-size:' + TOKEN_SLIP_TITLE_MM + 'mm;line-height:1.1;} ' +
         '.n{font-size:' + TOKEN_SLIP_NUM_MM + 'mm;line-height:1.1;margin-top:1mm;} ' +
-        '.v{font-size:' + vehMm + 'mm;line-height:1.1;margin-top:3mm;}' +
+        '.v{font-size:' + vehMm + 'mm;line-height:1.1;margin-top:3mm;} ' +
+        '.d{font-size:3.2mm;line-height:1.1;margin-top:3mm;font-weight:normal;}' +
         '</style></head><body><div id="s">' +
         '<div class="t">' + TOKEN_SLIP_TITLE + '</div>' +
         '<div class="n">' + safeToken + '</div>' +
         (vehicle ? '<div class="v">' + vehText + '</div>' : '') +
+        '<div class="d">' + dt + '</div>' +
         '</div></body></html>'
     );
     doc.close();
